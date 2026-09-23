@@ -107,44 +107,6 @@ line is gone.
 
 ---
 
-## Mods that drink your potions for you
-
-**Symptom.** Potions disappear from your inventory with no input from you,
-and Huginn starts recommending that kind of potion more and more often.
-
-**Cause, and what it is not.** Huginn never consumes anything on its own. It
-uses an item only when you press a slot key, and every such use is written to
-the log as `[EquipManager] Used potion …`. If a potion left your inventory and
-no such line appears within a second or so, something else in your load order
-drank it.
-
-Several popular mods do this by design. **Swift Potion NG** is the one seen
-most often, and it carries a trap worth knowing about: its `[General]`
-`SystemEnabled = false` setting gates only the polled health/magicka/stamina
-systems. The **resist** system is event-driven and never consults it, so a list
-can ship with auto-potions apparently switched off while resist potions keep
-firing whenever you take matching elemental damage.
-
-To turn that off, in the SKSE Menu Framework (F1 by default) open Swift
-Potion, find the **Resist** section and clear **Enabled** — or set
-`Resist_Enabled = false` in `SwiftPotionNG.ini` with the game closed, since the
-plugin rewrites that file on load. On a curated list the live copy of the INI
-may live in a settings mod rather than beside the plugin.
-
-**Why Huginn cares.** Consuming a potion is the strongest signal the learner
-has: it means you wanted that item enough to drink it. A mod drinking for you
-was feeding that signal a choice you never made, and Huginn would steadily
-learn to push those potions up the widget.
-
-From v0.20.39 it no longer does. A consumption Huginn itself triggered still
-counts fully; anything else is treated exactly as an outside equip, and where
-that evidence is weak — an item Huginn was already showing you, for instance —
-the learner stays out of it. You do not need to disable the other mod for
-Huginn's sake. Turn it off if you want your own potions back, not because it
-is teaching Huginn bad habits.
-
----
-
 ## Big spell mods
 
 Huginn sorts every spell into a role — damage, healing, buff, debuff,
