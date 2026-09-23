@@ -124,8 +124,8 @@ type.
 
 On a heavily modded load order this is a real minority but not a tiny one.
 Measured on LoreRim v5: of the 1,107 spells a player can learn from tomes,
-**90 have no type at all and another 59 are typed from the name alone** —
-about one in seven. Apocalypse's meta-spells are the clearest case, and some
+**90 have no type at all and another 50 are typed from the name, from tags, or
+from a guess** — about one in eight. Apocalypse's meta-spells are the clearest case, and some
 are genuinely unclassifiable by anything: Ocato's Recital does whatever is in
 your other hand, and no fixed answer exists.
 
