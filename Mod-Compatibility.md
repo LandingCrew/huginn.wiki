@@ -154,19 +154,41 @@ the large overhauls: Mysticism, Odin, Apocalypse and Triumvirate all classify
 cleanly for the most part.
 
 The exception is a spell whose behaviour lives entirely in a Papyrus script.
-There is no effect data to read, so Huginn has nothing to go on and leaves the
-spell untyped. An untyped spell is not hidden — it can still be recommended —
-but it is ranked without knowing what it is for, so it will not be surfaced by
-context the way a spell of known type would.
+There is no archetype and no actor value to read, so Huginn falls back to the
+spell's name, or gives up and leaves it untyped. An untyped spell is not
+hidden — it can still be recommended — but it is ranked without knowing what
+it is for, so context will not surface it the way it would a spell of known
+type.
 
-On a heavily modded load order this is a small minority: roughly one spell in
-ten of those a player can learn, concentrated in mods whose spells are
-script-driven by design. Apocalypse's meta-spells are the clearest case, and
-some of them are genuinely unclassifiable — Ocato's Recital does whatever is in
+On a heavily modded load order this is a real minority but not a tiny one.
+Measured on LoreRim v5: of the 1,107 spells a player can learn from tomes,
+**90 have no type at all and another 59 are typed from the name alone** —
+about one in seven. Apocalypse's meta-spells are the clearest case, and some
+are genuinely unclassifiable by anything: Ocato's Recital does whatever is in
 your other hand, and no fixed answer exists.
 
-**If a spell is being ranked oddly**, you can tell Huginn what it is. Copy
-`Huginn_Overrides.ini` from the mod's `configs` folder to
+### Huginn tells you which ones it guessed
+
+You do not have to find them by noticing a spell rank oddly. After it builds
+its spell list, Huginn writes a line like:
+
+```
+[SpellRegistry] 23 of 164 spell(s) classified on weak evidence — best effort.
+If one of them ranks oddly, an override in Huginn_Overrides.ini will fix it.
+Full list at debug level.
+```
+
+The count covers the spells **you** know, not the whole load order. A debug
+build writes the full list beneath it, one line per spell, with the type
+Huginn settled on and what it settled on it from. `hg dump spells` covers
+everything in the load order and writes it to a CSV beside the log.
+
+Note that a guess is not necessarily wrong — most are fine. The line exists so
+that when one *is* wrong, you know it was a guess and where to fix it.
+
+### Telling Huginn what a spell is
+
+Copy `Huginn_Overrides.ini` from the mod's `configs` folder to
 `Data\SKSE\Plugins\`, and add a section per spell:
 
 ```ini
@@ -179,13 +201,34 @@ type = utility
 
 Types are `damage`, `healing`, `buff`, `debuff`, `defensive`, `summon`,
 `utility`. The name must match the spell's display name exactly, including
-case. Where two spells share a name, use the FormID instead — `hg dump spells`
-in the console (debug builds) writes every spell and its FormID to a CSV beside
-the log.
+case.
+
+Where two spells share a name, use the FormID instead — `[Spell:0009E2AF]`.
+Use the **runtime** FormID, all eight digits, exactly as the CSV's `formID`
+column prints it. A runtime FormID moves when your load order changes and a
+name does not, so prefer names unless you have to.
 
 Run `hg rebuild` after editing; the file is re-read then, not by `hg reload`.
-Huginn reports what it found: how many overrides matched a spell and, by name,
-any that matched nothing.
+Huginn then reports both halves: how many of your overrides matched a spell
+and, by name, any that matched nothing — a typo in a spell name loads fine and
+silently does nothing otherwise.
+
+### Why Huginn does not just read the spell description
+
+It was tried, and measured against every description in a LoreRim load order.
+It does not work well enough to trust.
+
+The text is often right where the effect data is wrong — but the phrases that
+are precise enough to act on are vanishingly rare, and the obvious ones are
+traps. Across all 1,107 learnable spells, exactly one could be corrected by a
+phrase specific enough to be safe. Meanwhile a rule keying on "deals N damage"
+would have retyped twenty-one weapon enchantments as attack spells, because
+Fire Weapon's description quite correctly describes the damage *the weapon*
+does.
+
+Guessing harder is not better than saying "I guessed". So Huginn classifies on
+best effort, tells you when it was a guess, and leaves the override file as the
+way to be certain.
 
 ---
 
